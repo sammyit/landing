@@ -149,7 +149,7 @@ modal.innerHTML = `
       <div id="progress-bar" class="progress-bar"></div>
     </div>
     <div class="redirect-footer">
-      <span id="countdown-text">Redirecting in 5s</span>
+      <span id="countdown-text">Redirecting in 2s</span>
       <button type="button" id="cancel-redirect" class="cancel-btn">Cancel</button>
     </div>
   </div>
@@ -175,7 +175,7 @@ document.querySelectorAll('a.link').forEach(link => {
     const progressBar = document.getElementById('progress-bar');
     const countdownText = document.getElementById('countdown-text');
 
-    const duration = 5000;
+    const duration = 2000;
     const startTime = performance.now();
 
     progressBar.style.transform = 'scaleX(1)';
