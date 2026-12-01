@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>THAG – Tap Here and Go</title>
+<style>
+:root{--bg:#eceef1;--card:#ffffff;--ink:#17181a;--mute:#6b6f76;--line:#d9dce1;--accent:#2f5bff;--btn:#17181a;--btnink:#ffffff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101113;--card:#1a1c1f;--ink:#f2f3f5;--mute:#9a9ea6;--line:#2b2e33;--accent:#7f9bff;--btn:#f2f3f5;--btnink:#101113;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101113;--card:#1a1c1f;--ink:#f2f3f5;--mute:#9a9ea6;--line:#2b2e33;--accent:#7f9bff;--btn:#f2f3f5;--btnink:#101113;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Manrope","Helvetica Neue",Arial,sans-serif;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:440px;padding:56px 20px 40px;display:flex;flex-direction:column;align-items:center}
+.logo{width:130px;height:130px;border-radius:50%;background:url('thag_logo.jpg') center/cover no-repeat;box-shadow:0 10px 25px rgba(0,0,0,0.1);border:3px solid var(--card)}
+.lead{margin:20px 0 40px;max-width:38ch;text-align:center;font-size:16px;line-height:1.55;color:var(--mute)}
+ul{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:12px}
+a.link{display:flex;align-items:center;gap:16px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+a.link:hover{border-color:var(--ink);transform:translateY(-1px)}
+a.link:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ico{flex:none;width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.ico svg{width:22px;height:22px}
+.txt{flex:1;min-width:0}
+.name{display:block;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.handle{display:block;margin-top:2px;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.go{flex:none;width:18px;height:18px;color:var(--mute)}
+.desc{display:block;margin-top:6px;font-size:13px;line-height:1.45;color:var(--mute)}
+.share{margin-top:32px;display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border:0;border-radius:999px;background:var(--btn);color:var(--btnink);font:600 15px "Manrope","Helvetica Neue",Arial,sans-serif;cursor:pointer;transition:opacity .15s}
+.share:hover{opacity:.88}
+.share svg{width:18px;height:18px}
+footer{margin-top:48px;font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){a.link{transition:none}a.link:hover{transform:none}}
+.redirect-modal{position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+.redirect-modal.active{opacity:1;visibility:visible}
+.redirect-card{background:var(--card);color:var(--ink);width:90%;max-width:360px;padding:32px 24px;border-radius:20px;border:1px solid var(--line);box-shadow:0 20px 40px rgba(0,0,0,0.25);display:flex;flex-direction:column;align-items:center;text-align:center;transform:translateY(20px) scale(.95);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.redirect-modal.active .redirect-card{transform:translateY(0) scale(1)}
+.redirect-spinner{width:64px;height:64px;position:relative;margin-bottom:20px;display:grid;place-items:center}
+.redirect-spinner .ring{width:100%;height:100%;animation:spin 1.5s linear infinite}
+.redirect-spinner .ring circle{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:125;stroke-dashoffset:35;fill:none}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.redirect-icon-inner{position:absolute;width:32px;height:32px;display:grid;place-items:center;color:var(--accent)}
+.redirect-icon-inner svg{width:24px;height:24px}
+.redirect-card h3{margin:0 0 6px;font-size:18px;font-weight:700}
+.redirect-card p{margin:0 0 24px;font-size:14px;color:var(--mute)}
+.progress-bar-container{width:100%;height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:20px}
+.progress-bar{width:100%;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(1);transition:transform .05s linear}
+.redirect-footer{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.cancel-btn{background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 16px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.cancel-btn:hover{background:var(--line);border-color:var(--ink)}
+
+/* Intro Opening Animation Styles */
+.intro-overlay{position:fixed;inset:0;background:var(--bg);color:var(--ink);z-index:10000;display:flex;align-items:center;justify-content:center;transition:opacity .6s cubic-bezier(.4,0,.2,1),visibility .6s cubic-bezier(.4,0,.2,1)}
+.intro-overlay.fade-out{opacity:0;visibility:hidden;pointer-events:none}
+.intro-content{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;max-width:340px;width:100%}
+.intro-logo{width:130px;height:130px;border-radius:50%;background:url('thag_logo.jpg') center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,0.15);border:3px solid var(--card);margin-bottom:28px;animation:introPop 1.2s cubic-bezier(.34,1.56,.64,1) forwards}
+.intro-subtitle{font-size:14px;color:var(--mute);margin:0 0 36px;animation:fadeIn 1s ease .3s forwards;opacity:0}
+.intro-progress-track{width:100%;height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:24px}
+.intro-progress-bar{width:100%;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);animation:fillProgress 5s linear forwards}
+.skip-intro{background:transparent;border:1px solid var(--line);color:var(--mute);padding:8px 20px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;animation:fadeIn 1s ease .5s forwards;opacity:0}
+.skip-intro:hover{color:var(--ink);border-color:var(--ink);background:var(--card)}
+@keyframes introPop{0%{transform:scale(0.7);opacity:0;filter:blur(8px)}100%{transform:scale(1);opacity:1;filter:blur(0)}}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes fillProgress{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.intro-overlay{display:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Opening Intro Animation Overlay (5 seconds) -->
+<div id="intro-overlay" class="intro-overlay">
+  <div class="intro-content">
+    <div class="intro-logo" role="img" aria-label="THAG Logo"></div>
+    <p class="intro-subtitle">Tap Here and Go</p>
+    <div class="intro-progress-track">
+      <div class="intro-progress-bar"></div>
+    </div>
+    <button type="button" id="skip-intro" class="skip-intro">Skip Intro</button>
+  </div>
+</div>
+
+<main>
+  <div class="logo" role="img" aria-label="THAG – Tap Here and Go"></div>
+  <p class="lead">THAG stands for Tap Here and Go. One page, every place you can find us online. Follow along for updates, news, and everything we share, then tap a link below and go.</p>
+  <ul>
+    <li><a class="link" href="https://www.instagram.com/taphereandgo_" target="_blank" rel="noopener">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></span>
+      <span class="txt"><span class="name">Instagram</span><span class="handle">@taphereandgo_</span><span class="desc">Photos, stories, and quick updates. Follow us and send a message anytime.</span></span>
+      <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+    </a></li>
+    <li><a class="link" href="https://www.facebook.com/THAG" target="_blank" rel="noopener">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.4V21z"/></svg></span>
+      <span class="txt"><span class="name">Facebook</span><span class="handle">THAG</span><span class="desc">Our official page for announcements, news, and community updates.</span></span>
+      <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+    </a></li>
+  </ul>
+  <button class="share" id="share" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 14v5h14v-5"/></svg>
+    <span id="sl">Share this page</span>
+  </button>
+  <footer>© 2026 THAG. Tap here and go.</footer>
+</main>
+<script>
+// Intro Animation 5-second handler
+window.addEventListener('DOMContentLoaded', () => {
+  const intro = document.getElementById('intro-overlay');
+  const skipBtn = document.getElementById('skip-intro');
+
+  function dismissIntro() {
+    if (intro && !intro.classList.contains('fade-out')) {
+      intro.classList.add('fade-out');
+      setTimeout(() => intro.remove(), 600);
+    }
+  }
+
+  const introTimer = setTimeout(dismissIntro, 5000);
+
+  if (skipBtn) {
+    skipBtn.addEventListener('click', () => {
+      clearTimeout(introTimer);
+      dismissIntro();
+    });
+  }
+});
+
+document.getElementById('share').addEventListener('click',async function(){
+  var l=document.getElementById('sl'),u=location.href;
+  try{
+    if(navigator.share){await navigator.share({title:'THAG – Tap Here and Go',url:u});return}
+    await navigator.clipboard.writeText(u);
+    l.textContent='Link copied';setTimeout(function(){l.textContent='Share this page'},1800);
+  }catch(e){}
+});
+
+// 5-second animation redirect overlay with Smart Mobile App / Laptop Handling
+const modal = document.createElement('div');
+modal.id = 'redirect-modal';
+modal.className = 'redirect-modal';
+modal.innerHTML = `
+  <div class="redirect-card">
+    <div class="redirect-spinner">
+      <svg class="ring" viewBox="0 0 50 50">
+        <circle cx="25" cy="25" r="20" fill="none" stroke-width="4"></circle>
+      </svg>
+      <div id="redirect-icon" class="redirect-icon-inner"></div>
+    </div>
+    <h3 id="redirect-title">Opening link...</h3>
+    <p id="redirect-subtitle">Taking you to <span id="redirect-target-name">external site</span></p>
+    <div class="progress-bar-container">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+    <div class="redirect-footer">
+      <span id="countdown-text">Redirecting in 5s</span>
+      <button type="button" id="cancel-redirect" class="cancel-btn">Cancel</button>
+    </div>
+  </div>
+`;
+document.body.appendChild(modal);
+
+let redirectTimer = null;
+let progressInterval = null;
+
+document.querySelectorAll('a.link').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    const href = this.href;
+    const nameEl = this.querySelector('.name');
+    const icoEl = this.querySelector('.ico');
+    const siteName = nameEl ? nameEl.textContent : 'link';
+
+    document.getElementById('redirect-target-name').textContent = siteName;
+    document.getElementById('redirect-icon').innerHTML = icoEl ? icoEl.innerHTML : '';
+
+    modal.classList.add('active');
+
+    const progressBar = document.getElementById('progress-bar');
+    const countdownText = document.getElementById('countdown-text');
+
+    const duration = 5000;
+    const startTime = performance.now();
+
+    progressBar.style.transform = 'scaleX(1)';
+
+    function updateProgress(currentTime) {
+      const elapsed = currentTime - startTime;
+      const remaining = Math.max(0, duration - elapsed);
+      const progress = remaining / duration;
+
+      progressBar.style.transform = `scaleX(${progress})`;
+
+      const secondsLeft = Math.ceil(remaining / 1000);
+      countdownText.textContent = `Redirecting in ${secondsLeft}s`;
+
+      if (remaining > 0) {
+        progressInterval = requestAnimationFrame(updateProgress);
+      }
+    }
+
+    progressInterval = requestAnimationFrame(updateProgress);
+
+    redirectTimer = setTimeout(() => {
+      modal.classList.remove('active');
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+      if (isMobile) {
+        if (href.includes('instagram.com')) {
+          window.location.href = 'instagram://user?username=taphereandgo_';
+          setTimeout(() => {
+            window.location.href = href;
+          }, 1200);
+        } else if (href.includes('facebook.com')) {
+          window.location.href = 'fb://facewebmodal/f?href=' + encodeURIComponent(href);
+          setTimeout(() => {
+            window.location.href = href;
+          }, 1200);
+        } else {
+          window.location.href = href;
+        }
+      } else {
+        // Laptop/Desktop: open in a new tab so your THAG page stays open in the background
+        window.open(href, '_blank', 'noopener');
+      }
+    }, duration);
+  });
+});
+
+function cancelRedirect() {
+  modal.classList.remove('active');
+  if (redirectTimer) clearTimeout(redirectTimer);
+  if (progressInterval) cancelAnimationFrame(progressInterval);
+}
+
+document.getElementById('cancel-redirect').addEventListener('click', cancelRedirect);
+modal.addEventListener('click', function(e) {
+  if (e.target === modal) cancelRedirect();
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') cancelRedirect();
+});
+</script>
+</body>
+</html>
