@@ -94,8 +94,8 @@ footer{margin-top:48px;font-size:13px;color:var(--mute)}
     </a></li>
   </ul>
   <button class="share" id="share" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 14v5h14v-5"/></svg>
-    <span id="sl">Share this page</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+    <span id="sl">Save this page</span>
   </button>
   <footer>© 2026 THAG. Tap here and go.</footer>
 </main>
@@ -122,13 +122,26 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-document.getElementById('share').addEventListener('click',async function(){
-  var l=document.getElementById('sl'),u=location.href;
-  try{
-    if(navigator.share){await navigator.share({title:'THAG – Tap Here and Go',url:u});return}
-    await navigator.clipboard.writeText(u);
-    l.textContent='Link copied';setTimeout(function(){l.textContent='Share this page'},1800);
-  }catch(e){}
+document.getElementById('share').addEventListener('click', function(){
+  var l = document.getElementById('sl');
+  try {
+    const htmlContent = document.documentElement.outerHTML;
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'thag.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    l.textContent = 'Page saved!';
+    setTimeout(function(){ l.textContent = 'Save this page'; }, 2000);
+  } catch(e) {
+    l.textContent = 'Save failed';
+    setTimeout(function(){ l.textContent = 'Save this page'; }, 2000);
+  }
 });
 
 // 5-second animation redirect overlay with Smart Mobile App / Laptop Handling
