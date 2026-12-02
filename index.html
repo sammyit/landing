@@ -95,7 +95,7 @@ footer{margin-top:48px;font-size:13px;color:var(--mute)}
   </ul>
   <button class="share" id="share" type="button">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-    <span id="sl">Save this page</span>
+    <span id="sl">Save it</span>
   </button>
   <footer>© 2026 THAG. Tap here and go.</footer>
 </main>
@@ -136,11 +136,11 @@ document.getElementById('share').addEventListener('click', function(){
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    l.textContent = 'Page saved!';
-    setTimeout(function(){ l.textContent = 'Save this page'; }, 2000);
+    l.textContent = 'Saved!';
+    setTimeout(function(){ l.textContent = 'Save it'; }, 2000);
   } catch(e) {
     l.textContent = 'Save failed';
-    setTimeout(function(){ l.textContent = 'Save this page'; }, 2000);
+    setTimeout(function(){ l.textContent = 'Save it'; }, 2000);
   }
 });
 
